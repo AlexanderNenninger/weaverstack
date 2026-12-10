@@ -1,0 +1,289 @@
+{
+  "format": 1,
+  "documents": [
+    {
+      "id": "Lakehouse/Sales/Files/Raw.Orders",
+      "item": "Lakehouse/Sales",
+      "qualified": "Raw.Orders",
+      "path": "Lakehouse/Sales/Files/Raw__Orders.py",
+      "kind": "Folder",
+      "language": "python",
+      "incremental": true,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Sales/Tables/Sales.ActiveCustomer",
+      "item": "Lakehouse/Sales",
+      "qualified": "Sales.ActiveCustomer",
+      "path": "Lakehouse/Sales/Tables/Sales.ActiveCustomer.sql",
+      "kind": "View",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId, CustomerName from Sales.CustomerEnriched",
+          "returns_rows": true,
+          "role": "query"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Sales/Tables/Sales.Customer",
+      "item": "Lakehouse/Sales",
+      "qualified": "Sales.Customer",
+      "path": "Lakehouse/Sales/Tables/Sales__Customer.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Sales/Tables/Sales.CustomerEnriched",
+      "item": "Lakehouse/Sales",
+      "qualified": "Sales.CustomerEnriched",
+      "path": "Lakehouse/Sales/Tables/Sales.CustomerEnriched.sql",
+      "kind": "Table",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId, CustomerName from Sales.Customer",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Reporting/Wh.ActiveReport",
+      "item": "Warehouse/Reporting",
+      "qualified": "Wh.ActiveReport",
+      "path": "Warehouse/Reporting/Wh.ActiveReport.sql",
+      "kind": "View",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId from [Wh].[CustomerReport]",
+          "returns_rows": true,
+          "role": "query"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Reporting/Wh.CustomerReport",
+      "item": "Warehouse/Reporting",
+      "qualified": "Wh.CustomerReport",
+      "path": "Warehouse/Reporting/Wh.CustomerReport.sql",
+      "kind": "Table",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [
+        {
+          "name": "Row insert datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row update datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row delete datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row signature",
+          "type": "varbinary(32)",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId, CustomerName from [Sales_LH].[Sales].[Customer]",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    }
+  ],
+  "managed": [
+    "Lakehouse/Sales/Files/_.Load",
+    "Warehouse/_weaver/_.Bookmark",
+    "Warehouse/_weaver/_.ColumnDictionary",
+    "Warehouse/_weaver/_.Dependency",
+    "Warehouse/_weaver/_.FolderDictionary",
+    "Warehouse/_weaver/_.ForeignKeyDictionary",
+    "Warehouse/_weaver/_.Installation",
+    "Warehouse/_weaver/_.KeyDictionary",
+    "Warehouse/_weaver/_.LineageEdge",
+    "Warehouse/_weaver/_.LineageNode",
+    "Warehouse/_weaver/_.LoadStatistic",
+    "Warehouse/_weaver/_.LoadStatus",
+    "Warehouse/_weaver/_.Log",
+    "Warehouse/_weaver/_.Registry",
+    "Warehouse/_weaver/_.SchemaDictionary",
+    "Warehouse/_weaver/_.SemanticModel",
+    "Warehouse/_weaver/_.SemanticModelColumn",
+    "Warehouse/_weaver/_.SemanticModelMeasure",
+    "Warehouse/_weaver/_.SemanticModelRelationship",
+    "Warehouse/_weaver/_.SemanticModelTable",
+    "Warehouse/_weaver/_.SemanticModelTest",
+    "Warehouse/_weaver/_.Shortcut",
+    "Warehouse/_weaver/_.TableDictionary",
+    "Warehouse/_weaver/_.TestDictionary",
+    "Warehouse/_weaver/_.TestStatus"
+  ],
+  "dependencies": [
+    {
+      "consumer": "Lakehouse/Sales/Tables/Sales.ActiveCustomer",
+      "producer": "Lakehouse/Sales/Tables/Sales.CustomerEnriched",
+      "reference": "Sales.CustomerEnriched",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Sales/Tables/Sales.CustomerEnriched",
+      "producer": "Lakehouse/Sales/Tables/Sales.Customer",
+      "reference": "Sales.Customer",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Warehouse/Reporting/Wh.ActiveReport",
+      "producer": "Warehouse/Reporting/Wh.CustomerReport",
+      "reference": "Wh.CustomerReport",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Warehouse/Reporting/Wh.CustomerReport",
+      "producer": null,
+      "reference": "Sales_LH.Sales.Customer",
+      "resolution": "physical"
+    }
+  ]
+}

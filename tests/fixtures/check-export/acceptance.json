@@ -1,0 +1,1434 @@
+{
+  "format": 1,
+  "documents": [
+    {
+      "id": "Lakehouse/Curated/CUR.CustomerMatches",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.CustomerMatches",
+      "path": "Lakehouse/Curated/tests/CUR.CustomerMatches.sql",
+      "kind": "Test",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "-- Expected: what Landing holds, read through this item's shortcut.\nselect CustomerId, CustomerName from SRC.Customer",
+          "returns_rows": true,
+          "role": "expected"
+        },
+        {
+          "text": "-- Actual: the current rows the incremental load left behind.\nselect CustomerId, CustomerName from CUR.Customer\nwhere row_delete_datetime = timestamp'9999-12-31 23:59:59.999999'",
+          "returns_rows": true,
+          "role": "actual"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/CUR.TransactionHasCustomer",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.TransactionHasCustomer",
+      "path": "Lakehouse/Curated/assumptions/CUR.TransactionHasCustomer.sql",
+      "kind": "Assumption",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "-- The rows that contradict the assumption. Empty is what holding looks like.\nselect\n    t.TransactionId\n  , t.CustomerId\nfrom CUR.Transaction as t\nleft join CUR.Customer as c\n    on c.CustomerId = t.CustomerId\nleft join CUR.RetiredCustomer as r\n    on r.CustomerId = t.CustomerId\nwhere c.CustomerId is null\n  and r.CustomerId is null",
+          "returns_rows": true,
+          "role": "violations"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.Customer",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.Customer",
+      "path": "Lakehouse/Curated/Tables/CUR__Customer.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": true,
+      "tracked": true,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "timestamp",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId",
+        "row_update_datetime"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.CustomerCurrent",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.CustomerCurrent",
+      "path": "Lakehouse/Curated/Tables/CUR.CustomerCurrent.sql",
+      "kind": "View",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select\n    CustomerId\n  , CustomerName\nfrom CUR.Customer\nwhere row_delete_datetime = timestamp'9999-12-31 23:59:59.999999'",
+          "returns_rows": true,
+          "role": "query"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.CustomerHistory",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.CustomerHistory",
+      "path": "Lakehouse/Curated/Tables/CUR__CustomerHistory.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": true,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "ChangeKey",
+          "type": "bigint",
+          "not_null": true,
+          "origin": "identity"
+        },
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerName",
+          "type": "string",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "timestamp",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        }
+      ],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [
+        [
+          "CustomerId"
+        ]
+      ],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.CustomerSummary",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.CustomerSummary",
+      "path": "Lakehouse/Curated/Tables/CUR.CustomerSummary.sql",
+      "kind": "Table",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "TransactionCount",
+          "type": "integer",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "TotalAmount",
+          "type": "decimal(18, 2)",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select\n    c.CustomerId\n  , c.CustomerName\n  , cast(count(t.TransactionId) as int) as TransactionCount\n  , cast(coalesce(sum(t.Amount), 0) as decimal(18, 2)) as TotalAmount\nfrom CUR.CustomerCurrent as c\nleft join CUR.Transaction as t\n    on t.CustomerId = c.CustomerId\ngroup by c.CustomerId, c.CustomerName",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.Event",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.Event",
+      "path": "Lakehouse/Curated/Tables/CUR__Event.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": true,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "EventId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "Kind",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "Source",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "SourceFile",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "EventId"
+      ],
+      "key_columns": [
+        "EventId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.Product",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.Product",
+      "path": "Lakehouse/Curated/Tables/CUR__Product.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "ProductId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "ProductName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "ProductId"
+      ],
+      "key_columns": [
+        "ProductId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.RetiredCustomer",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.RetiredCustomer",
+      "path": "Lakehouse/Curated/Tables/CUR.RetiredCustomer.sql",
+      "kind": "Table",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select distinct cast(CustomerId as int) as CustomerId\nfrom CUR.Event\nwhere Kind = 'retired'",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Curated/Tables/CUR.Transaction",
+      "item": "Lakehouse/Curated",
+      "qualified": "CUR.Transaction",
+      "path": "Lakehouse/Curated/Tables/CUR.Transaction.sql",
+      "kind": "Table",
+      "language": "spark_sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "TransactionId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(18, 2)",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "TransactionId"
+      ],
+      "key_columns": [
+        "TransactionId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select\n    cast(TransactionId as int) as TransactionId\n  , cast(CustomerId as int) as CustomerId\n  , cast(Amount as decimal(18, 2)) as Amount\nfrom SRC.Transaction",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Landing/Files/LAND.GeneratedEvents",
+      "item": "Lakehouse/Landing",
+      "qualified": "LAND.GeneratedEvents",
+      "path": "Lakehouse/Landing/Files/LAND__GeneratedEvents.py",
+      "kind": "Folder",
+      "language": "python",
+      "incremental": true,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Landing/Files/LAND.SourceEvents",
+      "item": "Lakehouse/Landing",
+      "qualified": "LAND.SourceEvents",
+      "path": "Lakehouse/Landing/Files/LAND__SourceEvents.py",
+      "kind": "Folder",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Landing/Tables/LAND.Customer",
+      "item": "Lakehouse/Landing",
+      "qualified": "LAND.Customer",
+      "path": "Lakehouse/Landing/Tables/LAND__Customer.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "timestamp",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Landing/Tables/LAND.Product",
+      "item": "Lakehouse/Landing",
+      "qualified": "LAND.Product",
+      "path": "Lakehouse/Landing/Tables/LAND__Product.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "ProductId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "ProductName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "ProductId"
+      ],
+      "key_columns": [
+        "ProductId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Landing/Tables/LAND.Region",
+      "item": "Lakehouse/Landing",
+      "qualified": "LAND.Region",
+      "path": "Lakehouse/Landing/Tables/LAND__Region.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "RegionId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "RegionName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "RegionId"
+      ],
+      "key_columns": [
+        "RegionId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Landing/Tables/LAND.Transaction",
+      "item": "Lakehouse/Landing",
+      "qualified": "LAND.Transaction",
+      "path": "Lakehouse/Landing/Tables/LAND__Transaction.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "TransactionId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(18, 2)",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "TransactionId"
+      ],
+      "key_columns": [
+        "TransactionId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Published/Files/PUB.Export",
+      "item": "Lakehouse/Published",
+      "qualified": "PUB.Export",
+      "path": "Lakehouse/Published/Files/PUB__Export.py",
+      "kind": "Folder",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Lakehouse/Published/Tables/PUB.Reporting",
+      "item": "Lakehouse/Published",
+      "qualified": "PUB.Reporting",
+      "path": "Lakehouse/Published/Tables/PUB__Reporting.py",
+      "kind": "Table",
+      "language": "python",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "declared",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "type": "integer",
+          "not_null": true,
+          "origin": "authored"
+        },
+        {
+          "name": "CustomerName",
+          "type": "string",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "TransactionCount",
+          "type": "integer",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "TotalAmount",
+          "type": "decimal(18, 2)",
+          "not_null": false,
+          "origin": "authored"
+        },
+        {
+          "name": "row_insert_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_update_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_delete_datetime",
+          "type": "timestamp",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "row_signature",
+          "type": "string",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": null,
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Serving/SERVE.Customer",
+      "item": "Warehouse/Serving",
+      "qualified": "SERVE.Customer",
+      "path": "Warehouse/Serving/SERVE.Customer.sql",
+      "kind": "Table",
+      "language": "sql",
+      "incremental": true,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [
+        {
+          "name": "Row insert datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row update datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row delete datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row signature",
+          "type": "varbinary(32)",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "declare @live datetime2(6) = '9999-12-31 23:59:59.999999'",
+          "returns_rows": false,
+          "role": "setup"
+        },
+        {
+          "text": "declare @bookmark datetime2(6) = coalesce(\n    (\n        select b.[Bookmark datetime]\n          from [_].[Bookmark] as b\n         where b.[Item type] = 'Warehouse'\n           and b.[Item name] = 'Serving'\n           and b.[Schema name] = 'SERVE'\n           and b.[Object name] = 'Customer'\n    )\n  , '1900-01-01'\n)",
+          "returns_rows": false,
+          "role": "setup"
+        },
+        {
+          "text": "select CustomerId, CustomerName\nfrom [SRC].[Customer]\nwhere row_update_datetime > @bookmark\n  and row_delete_datetime = @live",
+          "returns_rows": true,
+          "role": "staging"
+        },
+        {
+          "text": "select distinct e.CustomerId\nfrom [SRC].[Customer] as e\nwhere e.row_delete_datetime > @bookmark\n  and e.row_delete_datetime < @live\n  and not exists (\n        select 1\n        from [SRC].[Customer] as c\n        where c.CustomerId = e.CustomerId\n          and c.row_delete_datetime = @live\n      )",
+          "returns_rows": true,
+          "role": "deletes"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Serving/SERVE.ReportReconciles",
+      "item": "Warehouse/Serving",
+      "qualified": "SERVE.ReportReconciles",
+      "path": "Warehouse/Serving/tests/SERVE.ReportReconciles.sql",
+      "kind": "Test",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": null,
+      "columns": [],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId, CustomerName from [SRC].[Customer]\nwhere row_delete_datetime = '9999-12-31 23:59:59.999999'",
+          "returns_rows": true,
+          "role": "expected"
+        },
+        {
+          "text": "select CustomerId, CustomerName from [SERVE].[Reporting]",
+          "returns_rows": true,
+          "role": "actual"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Serving/SERVE.Reporting",
+      "item": "Warehouse/Serving",
+      "qualified": "SERVE.Reporting",
+      "path": "Warehouse/Serving/SERVE.Reporting.sql",
+      "kind": "Table",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [
+        {
+          "name": "Row insert datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row update datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row delete datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row signature",
+          "type": "varbinary(32)",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId, CustomerName, TransactionCount, TotalAmount\nfrom [SERVE].[vSummary]",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Serving/SERVE.Summary",
+      "item": "Warehouse/Serving",
+      "qualified": "SERVE.Summary",
+      "path": "Warehouse/Serving/SERVE.Summary.sql",
+      "kind": "Table",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [
+        {
+          "name": "Row insert datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row update datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row delete datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row signature",
+          "type": "varbinary(32)",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "CustomerId"
+      ],
+      "key_columns": [
+        "CustomerId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select\n    c.CustomerId\n  , c.CustomerName\n  , count(t.TransactionId) as TransactionCount\n  , coalesce(sum(t.Amount), 0) as TotalAmount\nfrom [SERVE].[Customer] as c\nleft join [SERVE].[Transaction] as t\n    on t.CustomerId = c.CustomerId\ngroup by c.CustomerId, c.CustomerName",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Serving/SERVE.Transaction",
+      "item": "Warehouse/Serving",
+      "qualified": "SERVE.Transaction",
+      "path": "Warehouse/Serving/SERVE.Transaction.sql",
+      "kind": "Table",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [
+        {
+          "name": "Row insert datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row update datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row delete datetime",
+          "type": "datetime2(6)",
+          "not_null": true,
+          "origin": "audit"
+        },
+        {
+          "name": "Row signature",
+          "type": "varbinary(32)",
+          "not_null": true,
+          "origin": "signature"
+        }
+      ],
+      "primary_key": [
+        "TransactionId"
+      ],
+      "key_columns": [
+        "TransactionId"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select TransactionId, CustomerId, Amount\nfrom [SRC].[Transaction]",
+          "returns_rows": true,
+          "role": "staging"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "Warehouse/Serving/SERVE.vSummary",
+      "item": "Warehouse/Serving",
+      "qualified": "SERVE.vSummary",
+      "path": "Warehouse/Serving/SERVE.vSummary.sql",
+      "kind": "View",
+      "language": "sql",
+      "incremental": false,
+      "tracked": false,
+      "schema_mode": "inferred",
+      "columns": [],
+      "primary_key": [],
+      "key_columns": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "statements": [
+        {
+          "text": "select CustomerId, CustomerName, TransactionCount, TotalAmount\nfrom [SERVE].[Summary]",
+          "returns_rows": true,
+          "role": "query"
+        }
+      ],
+      "expected": null
+    }
+  ],
+  "managed": [
+    "Lakehouse/Curated/Files/_.Load",
+    "Lakehouse/Landing/Files/_.Load",
+    "Lakehouse/Published/Files/_.Load",
+    "Warehouse/_weaver/_.Bookmark",
+    "Warehouse/_weaver/_.ColumnDictionary",
+    "Warehouse/_weaver/_.Dependency",
+    "Warehouse/_weaver/_.FolderDictionary",
+    "Warehouse/_weaver/_.ForeignKeyDictionary",
+    "Warehouse/_weaver/_.Installation",
+    "Warehouse/_weaver/_.KeyDictionary",
+    "Warehouse/_weaver/_.LineageEdge",
+    "Warehouse/_weaver/_.LineageNode",
+    "Warehouse/_weaver/_.LoadStatistic",
+    "Warehouse/_weaver/_.LoadStatus",
+    "Warehouse/_weaver/_.Log",
+    "Warehouse/_weaver/_.Registry",
+    "Warehouse/_weaver/_.SchemaDictionary",
+    "Warehouse/_weaver/_.SemanticModel",
+    "Warehouse/_weaver/_.SemanticModelColumn",
+    "Warehouse/_weaver/_.SemanticModelMeasure",
+    "Warehouse/_weaver/_.SemanticModelRelationship",
+    "Warehouse/_weaver/_.SemanticModelTable",
+    "Warehouse/_weaver/_.SemanticModelTest",
+    "Warehouse/_weaver/_.Shortcut",
+    "Warehouse/_weaver/_.TableDictionary",
+    "Warehouse/_weaver/_.TestDictionary",
+    "Warehouse/_weaver/_.TestStatus"
+  ],
+  "dependencies": [
+    {
+      "consumer": "Lakehouse/Curated/CUR.CustomerMatches",
+      "producer": "Lakehouse/Curated/Tables/CUR.Customer",
+      "reference": "CUR.Customer",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/CUR.CustomerMatches",
+      "producer": "Lakehouse/Landing/Tables/LAND.Customer",
+      "reference": "SRC.Customer",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Curated/CUR.TransactionHasCustomer",
+      "producer": "Lakehouse/Curated/Tables/CUR.Customer",
+      "reference": "CUR.Customer",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/CUR.TransactionHasCustomer",
+      "producer": "Lakehouse/Curated/Tables/CUR.RetiredCustomer",
+      "reference": "CUR.RetiredCustomer",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/CUR.TransactionHasCustomer",
+      "producer": "Lakehouse/Curated/Tables/CUR.Transaction",
+      "reference": "CUR.Transaction",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.Customer",
+      "producer": "Lakehouse/Landing/Tables/LAND.Customer",
+      "reference": "shortcuts.SRC__Customer",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.CustomerCurrent",
+      "producer": "Lakehouse/Curated/Tables/CUR.Customer",
+      "reference": "CUR.Customer",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.CustomerHistory",
+      "producer": "Lakehouse/Landing/Tables/LAND.Customer",
+      "reference": "shortcuts.SRC__Customer",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.CustomerSummary",
+      "producer": "Lakehouse/Curated/Tables/CUR.CustomerCurrent",
+      "reference": "CUR.CustomerCurrent",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.CustomerSummary",
+      "producer": "Lakehouse/Curated/Tables/CUR.Transaction",
+      "reference": "CUR.Transaction",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.Event",
+      "producer": "Lakehouse/Landing/Files/LAND.GeneratedEvents",
+      "reference": "shortcuts.SRC__GeneratedEvents",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.Event",
+      "producer": "Lakehouse/Landing/Files/LAND.SourceEvents",
+      "reference": "shortcuts.SRC__SourceEvents",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.Product",
+      "producer": "Lakehouse/Landing/Tables/LAND.Product",
+      "reference": "shortcuts.SRC__Product",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.RetiredCustomer",
+      "producer": "Lakehouse/Curated/Tables/CUR.Event",
+      "reference": "CUR.Event",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Curated/Tables/CUR.Transaction",
+      "producer": "Lakehouse/Landing/Tables/LAND.Transaction",
+      "reference": "SRC.Transaction",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Lakehouse/Landing/Files/LAND.SourceEvents",
+      "producer": null,
+      "reference": "shortcuts.Source__Events",
+      "resolution": "physical"
+    },
+    {
+      "consumer": "Lakehouse/Landing/Tables/LAND.Customer",
+      "producer": null,
+      "reference": "shortcuts.Source__Customer",
+      "resolution": "physical"
+    },
+    {
+      "consumer": "Lakehouse/Landing/Tables/LAND.Product",
+      "producer": null,
+      "reference": "shortcuts.Reference",
+      "resolution": "physical"
+    },
+    {
+      "consumer": "Lakehouse/Landing/Tables/LAND.Region",
+      "producer": null,
+      "reference": "shortcuts.Source__Region",
+      "resolution": "physical"
+    },
+    {
+      "consumer": "Lakehouse/Landing/Tables/LAND.Transaction",
+      "producer": null,
+      "reference": "shortcuts.Source__Transaction",
+      "resolution": "physical"
+    },
+    {
+      "consumer": "Lakehouse/Published/Files/PUB.Export",
+      "producer": "Lakehouse/Published/Tables/PUB.Reporting",
+      "reference": "Tables.PUB__Reporting",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Lakehouse/Published/Tables/PUB.Reporting",
+      "producer": "Warehouse/Serving/SERVE.Reporting",
+      "reference": "shortcuts.WH__Reporting",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.Customer",
+      "producer": "Lakehouse/Curated/Tables/CUR.Customer",
+      "reference": "SRC.Customer",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.Customer",
+      "producer": "Warehouse/_weaver/_.Bookmark",
+      "reference": "_.Bookmark",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.ReportReconciles",
+      "producer": "Lakehouse/Curated/Tables/CUR.Customer",
+      "reference": "SRC.Customer",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.ReportReconciles",
+      "producer": "Warehouse/Serving/SERVE.Reporting",
+      "reference": "SERVE.Reporting",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.Reporting",
+      "producer": "Warehouse/Serving/SERVE.vSummary",
+      "reference": "SERVE.vSummary",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.Summary",
+      "producer": "Warehouse/Serving/SERVE.Customer",
+      "reference": "SERVE.Customer",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.Summary",
+      "producer": "Warehouse/Serving/SERVE.Transaction",
+      "reference": "SERVE.Transaction",
+      "resolution": "native"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.Transaction",
+      "producer": "Lakehouse/Curated/Tables/CUR.Transaction",
+      "reference": "SRC.Transaction",
+      "resolution": "shortcut"
+    },
+    {
+      "consumer": "Warehouse/Serving/SERVE.vSummary",
+      "producer": "Warehouse/Serving/SERVE.Summary",
+      "reference": "SERVE.Summary",
+      "resolution": "native"
+    }
+  ]
+}

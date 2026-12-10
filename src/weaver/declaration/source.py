@@ -47,6 +47,8 @@ from .model import (
 if TYPE_CHECKING:  # names used only in annotations
     from .ddl import GeneratedDdl
     from .load import GeneratedLoad
+    from .spark_sql_program import SparkSqlProgram
+    from .tsql_program import TsqlProgram
     from .validation import GeneratedValidation
 
 PYTHON_SUFFIX = ".py"
@@ -138,6 +140,25 @@ def sql_dialect_for_item_type(item_type: str) -> str:
     """Select Spark SQL for a Lakehouse and T-SQL for a Warehouse."""
 
     return SPARK_SQL if item_type == LAKEHOUSE else SQL
+
+
+def parse_sql_program(
+    body: str, *, language: str, what: str, error: type[Exception]
+) -> SparkSqlProgram | TsqlProgram:
+    """Split and classify a SQL body with the parser for its dialect."""
+
+    if language == SPARK_SQL:
+        from .spark_sql_program import parse_spark_sql_program as parse
+    else:
+        from .tsql_program import parse_tsql_program as parse
+    return parse(body, what=what, error=error)
+
+
+def expected_sql_language(document: SesDocument) -> str:
+    """The dialect of a DAX Test's Expected SQL, from its Expected source item."""
+
+    item_type, _, _ = (document.expected_source or "").partition("/")
+    return sql_dialect_for_item_type(item_type)
 
 
 def language_for_filename(filename: str, item_type: str) -> str | None:
@@ -742,12 +763,13 @@ def _read_dax(
     if document.expected_sql is not None:
         from .validation_program import EXPECTED_SQL, validate_validation_contract
 
-        if document.expected_source.startswith(LAKEHOUSE + "/"):
-            from .spark_sql_program import parse_spark_sql_program as parse
-        else:
-            from .tsql_program import parse_tsql_program as parse
         what = f"{relative_path}: Expected SQL"
-        program = parse(document.expected_sql, what=what, error=DiscoveryError)
+        program = parse_sql_program(
+            document.expected_sql,
+            language=expected_sql_language(document),
+            what=what,
+            error=DiscoveryError,
+        )
         validate_validation_contract(
             program, what=what, kind=EXPECTED_SQL, error=DiscoveryError
         )
@@ -771,12 +793,9 @@ def _check_sql_validation_program(
 
     from .validation_program import validate_validation_contract
 
-    if language == SPARK_SQL:
-        from .spark_sql_program import parse_spark_sql_program as parse
-    else:
-        from .tsql_program import parse_tsql_program as parse
-
-    program = parse(body, what=relative_path, error=DiscoveryError)
+    program = parse_sql_program(
+        body, language=language, what=relative_path, error=DiscoveryError
+    )
     validate_validation_contract(
         program, what=relative_path, kind=document.kind, error=DiscoveryError
     )
@@ -788,21 +807,13 @@ def _check_sql_table_program(
     """Validate the load contract when the SQL result sets can be determined."""
 
     if language == SPARK_SQL:
-        from .spark_sql_program import (
-            parse_spark_sql_program as parse,
-        )
-        from .spark_sql_program import (
-            validate_query_contract as validate,
-        )
+        from .spark_sql_program import validate_query_contract as validate
     else:
-        from .tsql_program import (
-            parse_tsql_program as parse,
-        )
-        from .tsql_program import (
-            validate_query_contract as validate,
-        )
+        from .tsql_program import validate_query_contract as validate
 
-    program = parse(body, what=relative_path, error=DiscoveryError)
+    program = parse_sql_program(
+        body, language=language, what=relative_path, error=DiscoveryError
+    )
     validate(
         program,
         what=relative_path,

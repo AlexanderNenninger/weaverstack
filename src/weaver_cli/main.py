@@ -494,10 +494,12 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         help="Project folder. Defaults to the current directory.",
     )
+    check.add_argument("--json", action="store_true", help="Emit the result as JSON.")
     check.add_argument(
-        "--json",
-        action="store_true",
-        help="Emit the result and the parsed project as JSON.",
+        "--export",
+        metavar="PATH",
+        help="Also write the parsed project to PATH as JSON, for tools that read "
+        "a project without running it.",
     )
     add_non_interactive(check)
     check.set_defaults(handler=handle_check)
@@ -2893,27 +2895,33 @@ def handle_check(args: argparse.Namespace) -> int:
 
 def _check_once(args: argparse.Namespace) -> int:
     import json
+    from pathlib import Path
 
     from weaver.operations.check import check
 
     try:
-        result = check(args.project_folder)
+        result = check(args.project_folder, export=args.export is not None)
+        if args.export is not None:
+            try:
+                Path(args.export).write_text(
+                    json.dumps(result.project, indent=2) + "\n", encoding="utf-8"
+                )
+            except OSError as exc:
+                raise CommandError(
+                    f"cannot write the parsed project to {args.export}: {exc}"
+                ) from exc
     except WeaverError as exc:
         _render_error(exc, args=args)
         return 1
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "status": "succeeded",
-                    "project_folder": result.project_folder,
-                    "project": result.project,
-                },
-                indent=2,
-            )
-        )
+        payload = {"status": "succeeded", "project_folder": result.project_folder}
+        if args.export is not None:
+            payload["export"] = args.export
+        print(json.dumps(payload, indent=2))
     else:
         print("Project valid.")
+        if args.export is not None:
+            print(f"Wrote the parsed project to {args.export}.")
     return 0
 
 
